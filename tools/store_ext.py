@@ -26,7 +26,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from core.store import Store, utcnow
+from core.store import Store, sql_name, utcnow
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS event_bookings (
@@ -305,7 +305,7 @@ def update_event(store: Store, event_id: str, **fields: Any) -> None:
     cols, params = [], []
     for key, value in fields.items():
         col = f"{key}_json" if key in json_cols else key
-        cols.append(f"{col}=?")
+        cols.append(f"{sql_name(col)}=?")
         params.append(json.dumps(value) if key in json_cols else value)
     if not cols:
         return
